@@ -24,6 +24,7 @@ from .retry import (Backoff, DEFAULT_BACKOFF, DEFAULT_RETRY,
                     is_conflict, is_retry_after_response,
                     is_too_many_requests, retry_after_backoff,
                     retry_after_max_retries, retry_after_seconds)
+from .keepalive import tcp_keepalive_socket_options
 
 __all__ = [
     "FailToCreateError",
@@ -43,4 +44,5 @@ __all__ = [
     "retry_after_backoff",
     "retry_after_max_retries",
     "retry_after_seconds",
+    "tcp_keepalive_socket_options",
 ]

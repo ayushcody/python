@@ -183,7 +183,8 @@ class Configuration:
     :param proxy_headers: Proxy headers.
     :param safe_chars_for_path_param: Safe characters for path parameter encoding.
     :param client_side_validation: Enable client-side validation. Default True.
-    :param socket_options: Options to pass down to the underlying urllib3 socket.
+    :param socket_options: Options to pass down to the underlying socket, as
+      (level, option, value) tuples applied with setsockopt.
     :param datetime_format: Datetime format string for serialization.
     :param date_format: Date format string for serialization.
 
@@ -386,7 +387,20 @@ conf = client.Configuration(
         self.client_side_validation = client_side_validation
 
         self.socket_options = socket_options
-        """Options to pass down to the underlying urllib3 socket
+        """Options to pass down to the underlying socket.
+
+           A list of ``(level, option, value)`` tuples applied with
+           ``setsockopt`` to every socket the aiohttp connector opens.
+           Not used when ``client_session_kwargs`` supplies a connector.
+        """
+        self.keep_alive = False
+        """Enable TCP keepalive on the underlying aiohttp sockets.
+
+           Long lived requests such as watches are otherwise dropped
+           silently by an idle proxy or load balancer. When enabled, the
+           client asks the kernel for the same keepalive timings client-go
+           uses. Ignored if ``socket_options`` is set, which takes
+           precedence.
         """
 
         self.datetime_format = datetime_format

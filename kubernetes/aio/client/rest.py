@@ -27,6 +27,10 @@ from kubernetes.aio.utils.retry import (
     on_retry_after_error,
     retry_after_backoff,
 )
+from kubernetes.aio.utils.keepalive import (
+    socket_factory,
+    tcp_keepalive_socket_options,
+)
 from kubernetes.aio.client.exceptions import ApiException, ApiValueError
 
 RESTResponseType = aiohttp.ClientResponse
@@ -126,6 +130,11 @@ class RESTClientObject:
         limit_per_host = getattr(self.configuration, "tcp_connector_limit_per_host", None)
         if limit_per_host is not None:
             kwargs["limit_per_host"] = limit_per_host
+        socket_options = getattr(self.configuration, "socket_options", None)
+        if socket_options is None and getattr(self.configuration, "keep_alive", False):
+            socket_options = tcp_keepalive_socket_options()
+        if socket_options is not None:
+            kwargs["socket_factory"] = socket_factory(socket_options)
         return aiohttp.TCPConnector(**kwargs)
 
     def _create_pool_manager(self) -> aiohttp.ClientSession:
